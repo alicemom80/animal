@@ -1,8 +1,8 @@
 // 화면 흐름: 홈(주제) → 묶음(5개씩) → 놀이 고르기 → 놀이
 (function () {
   const { el, img } = A;
-  const GAME_ORDER = ['card', 'pick', 'balloon', 'match', 'ox', 'scratch', 'maze', 'qa'];   // 숨은그림찾기는 묶음이 아니라 주제 화면에 따로 있다
-  const WIDE_GAMES = ['card', 'qa'];   // 맨 위·맨 아래에 가로로 한 줄
+  const GAME_ORDER = ['card', 'pick', 'balloon', 'match', 'ox', 'scratch', 'maze', 'hidden', 'qa'];   // 숨은그림찾기는 장면 그림이 있는 주제에서만 보인다
+  const WIDE_GAMES = ['card', 'hidden', 'qa'];   // 가로로 한 줄 (숨은그림찾기는 묻고 답하기 바로 위)
   const LEVEL_ICON = { 1: '🌱', 2: '🌿', 3: '🌳' };
   const MAX_STARS = 5;
 
@@ -59,16 +59,6 @@
       list.append(b);
     });
     page.append(list);
-    if (A.SCENES && A.SCENES[t.id]) {
-      const hg = A.games.hidden;
-      const best = A.getStars(`${t.id}:scene:hidden`);
-      const sb = el('button', 'btn scenebtn', `
-        <span class="gicon">${hg.icon}</span>
-        <b>${hg.name}</b>
-        <span>${LEVEL_ICON[hg.level]}${best ? ' ⭐' + best : ''}</span>`);
-      sb.onclick = () => A.play(t, 'scene', 'hidden');
-      page.append(sb);
-    }
     A.show(page);
   };
 
@@ -81,8 +71,10 @@
     words.querySelectorAll('.chip').forEach((c, i) => { c.onclick = () => A.sayBoth(g[i]); });
     page.append(words);
     const list = el('div', 'games');
+    const hasScene = !!(A.SCENES && A.SCENES[t.id]);
     GAME_ORDER.forEach(id => {
       const gm = A.games[id];
+      if (!gm || (id === 'hidden' && !hasScene)) return;
       const best = A.getStars(`${t.id}:${gi}:${id}`);
       const b = el('button', `btn game lv${gm.level}${WIDE_GAMES.includes(id) ? ' wide' : ''}`, `
         <div class="gicon">${gm.icon}</div>
