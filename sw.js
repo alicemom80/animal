@@ -1,5 +1,5 @@
 // 한 번 열면 인터넷 없이도 열리도록 파일을 저장해 두는 서비스 워커
-const CACHE = 'animal-english-v30';
+const CACHE = 'animal-english-v31';
 const CACHE_PREFIX = 'animal-english-';   // 이 앱의 캐시만 정리한다 (같은 주소의 다른 앱 캐시는 건드리지 않는다)
 const FILES = [
   './', 'index.html', 'manifest.json', 'css/style.css', 'fonts/Jua.woff2', 'libs/confetti.js',
@@ -11,7 +11,7 @@ const FILES = [
   'images/bird.webp', 'images/brachio.webp', 'images/butterfly.webp', 'images/camel.webp', 'images/capybara.webp', 'images/cat.webp',
   'images/caterpillar.webp', 'images/cheetah.webp', 'images/chick.webp', 'images/cow.webp', 'images/crab.webp', 'images/crocodile.webp',
   'images/deer.webp', 'images/dog.webp', 'images/dolphin.webp', 'images/donkey.webp', 'images/dragon.webp', 'images/dragonfly.webp',
-  'images/duck.webp', 'images/eagle.webp', 'images/elephant.webp', 'images/rabbit-sleepy.webp', 'images/firefly.webp', 'images/fish.webp', 'images/flamingo.webp',
+  'images/duck.webp', 'images/eagle.webp', 'images/elephant.webp', 'images/rabbit-sleepy.webp', 'images/ui/back.webp', 'images/ui/home.webp', 'images/ui/play.webp', 'images/ui/settings.webp', 'images/ui/speaker.webp', 'images/ui/star.webp', 'images/firefly.webp', 'images/fish.webp', 'images/flamingo.webp',
   'images/fox.webp', 'images/giraffe.webp', 'images/girl.webp', 'images/goat.webp', 'images/goose.webp', 'images/gorilla.webp',
   'images/grasshopper.webp', 'images/hedgehog.webp', 'images/hen.webp', 'images/hippo.webp', 'images/horse.webp', 'images/hummingbird.webp',
   'images/jellyfish.webp', 'images/kangaroo.webp', 'images/koala.webp', 'images/ladybug.webp', 'images/lemur.webp', 'images/leopard.webp',

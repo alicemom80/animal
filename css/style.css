@@ -326,3 +326,8 @@ html, body { margin: 0; height: 100%; color: var(--ink);
 .mcard .face.front { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px 4px; }
 .mcard .face.front .pic { flex: 1 1 0; height: 0; width: 100%; min-height: 0; }
 .mcard .lbl { font-size: 15px; line-height: 1.2; white-space: nowrap; max-width: 100%; }
+
+/* 쿠니네 앱과 같은 동그란 그림 버튼 (images/ui) */
+.uibtn { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; overflow: visible; }
+.uibtn .uiico { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; filter: drop-shadow(0 3px 2px rgba(0, 0, 0, .22)); }
+.bookbtn .uiico { width: 1.5em; height: 1.5em; pointer-events: none; }
