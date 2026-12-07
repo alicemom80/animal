@@ -22,7 +22,7 @@ A.CONFIG = {
     unlockSpeech: 'Welcome back!',
   },
   // 하루 놀이 시간 (분)
-  playMinutes: { default: 15, test: 1, more: 15 },
+  playMinutes: { default: 15, test: 1, more: 5, dailyMax: 30 },   // 하루에 놀 수 있는 시간은 늘려도 합쳐서 dailyMax분까지
   // 화면별 배경 그림 (images/bg/<이름>.webp). 주제 id 를 키로 쓴다
   backgrounds: { home: 'night', start: 'savanna', farm: 'farm', wild: 'forest', sea: 'beach', cold: 'beach', dino: 'night', bug: 'savanna', bird: 'savanna' },
 };
