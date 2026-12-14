@@ -1,10 +1,10 @@
 // 한 번 열면 인터넷 없이도 열리도록 파일을 저장해 두는 서비스 워커
-const CACHE = 'animal-english-v32';
+const CACHE = 'animal-english-v33';
 const CACHE_PREFIX = 'animal-english-';   // 이 앱의 캐시만 정리한다 (같은 주소의 다른 앱 캐시는 건드리지 않는다)
 const FILES = [
   './', 'index.html', 'manifest.json', 'css/style.css', 'fonts/Jua.woff2', 'libs/confetti.js',
   'js/app.config.js', 'js/data.js', 'js/scenes.js', 'js/core.js', 'js/games1.js', 'js/games2.js',
-  'js/games3.js', 'js/stickers.js', 'js/parent.js', 'js/start.js', 'js/app.js', 'sounds/correct.mp3',
+  'js/games3.js', 'js/cardplay.js', 'js/stickers.js', 'js/parent.js', 'js/start.js', 'js/app.js', 'sounds/correct.mp3',
   'sounds/pop.mp3', 'sounds/sparkle.mp3', 'sounds/tap.mp3', 'sounds/try-again.mp3', 'sounds/win.mp3', 'icons/icon-192.png',
   'icons/icon-512.png', 'images/bg/beach.webp', 'images/bg/farm.webp', 'images/bg/forest.webp', 'images/bg/night.webp', 'images/bg/savanna.webp',
   'images/angelfish.webp', 'images/ankylosaurus.webp', 'images/ant.webp', 'images/bear.webp', 'images/bee.webp', 'images/beetle.webp',

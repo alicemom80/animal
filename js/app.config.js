@@ -10,7 +10,7 @@ A.CONFIG = {
   // 시작 화면
   start: {
     greeting: "Hello! Let's play with animals!",   // ▶를 누르면 들려주는 인사
-    hero: { id: 'rabbit', en: 'rabbit' },           // 가운데 주인공 그림 (images/<id>.webp)
+    hero: { id: 'elephant', en: 'elephant' },  // 가운데 주인공 그림 (images/<id>.webp)
   },
   // 하루 시간이 끝났을 때 잠드는 주인공 그림, 안내 문구
   lock: {
