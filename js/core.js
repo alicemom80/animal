@@ -35,38 +35,67 @@
   };
   A.sumStars = (prefix) => Object.keys(saved).filter(k => k.startsWith(prefix)).reduce((s, k) => s + saved[k], 0);
 
-  /* ---------- 소리: 기기 내장 음성(speechSynthesis) ---------- */
-  let voice = null;
+  /* ---------- 소리: 영어 mp3 파일(sounds/voice) + 한글은 기기 내장 음성 ---------- */
+  // 영어는 미리 만든 mp3를 재생한다. 파일이 없는 새 단어·문장은 기기 내장 음성으로 대신 읽는다.
+  // 한글 단어와 '토토가 졸려요'는 지금처럼 기기 내장 음성으로 읽는다.
   let koVoice = null;   // 한국어 음성 (한글 단어 읽기용)
+  let enVoice = null;   // 파일이 없을 때만 쓰는 영어 기본 음성
   const pickVoice = () => {
     if (!('speechSynthesis' in window)) return;
     const koVs = speechSynthesis.getVoices().filter(v => /^ko/i.test(v.lang));
     koVoice = koVs.find(v => v.localService !== false) || koVs[0] || null;
-    // 폰 안에 내려받아 둔 음성만 쓴다 (이름만 있는 네트워크 음성은 소리가 안 날 수 있다)
     const vs = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang) && v.localService !== false);
-    voice = vs.find(v => /en-US/i.test(v.lang) && /(female|samantha|google us|zira|aria|jenny)/i.test(v.name))
+    enVoice = vs.find(v => /en-US/i.test(v.lang) && /(female|samantha|google us|zira|aria|jenny)/i.test(v.name))
       || vs.find(v => /en-US/i.test(v.lang)) || vs[0] || null;
   };
   if ('speechSynthesis' in window) {
     pickVoice();
     speechSynthesis.onvoiceschanged = pickVoice;
   }
-  // 소리 재생은 이 함수 한 곳만 거친다 (나중에 mp3 파일로 바꾸기 쉽게)
-  // text: 문장 하나, 또는 [{text, node}] 목록. 목록은 한 줄씩 차례로 읽으며, 읽는 동안 그 node에 'reading' 효과를 준다.
-  // queue=true 이면 하던 말이 끝난 뒤에 이어서 말한다
   const RATE_KO = 0.85;         // 한글 단어
-  const RATE_WORD = 0.75;       // 단어 하나는 조금만 느리게
-  const RATE_SENTENCE = 0.65;   // 문장(대사)은 더 천천히
-  const NO_START_MS = 1200;     // 읽기 시작 신호가 이만큼 안 오면 글자 수로 어림해서 효과를 준다
-  const MS_PER_CHAR = 95;
-  const CANCEL_GAP_MS = 60;     // cancel 뒤 잠깐 쉬고 말한다
-  const RETRY_MS = 1800;        // 이 시간 안에 안 읽기 시작하면 기본 음성으로 다시
+  const RATE_WORD = 0.75;       // 파일이 없는 단어 하나는 조금만 느리게
+  const RATE_SENTENCE = 0.65;   // 파일이 없는 문장(대사)은 더 천천히
   const rateOf = (text) => (/\s/.test(text.trim()) ? RATE_SENTENCE : RATE_WORD);
+
+  // 읽을 소리(w.say) → 동물 id. 문장 틀에 동물 이름만 바꿔 넣은 문장은 그 동물의 파일로 찾는다.
+  const wordIdBySay = new Map();
+  (A.THEMES || []).forEach(t => t.words.forEach(w => wordIdBySay.set(w.say.toLowerCase(), w.id)));
+  const PHRASE_FILES = {
+    "hello! let's play with animals!": 'greeting',
+    'see you tomorrow! good night!': 'good-night',
+    'welcome back!': 'welcome-back',
+    'great job!': 'praise-great-job',
+    'awesome!': 'praise-awesome',
+    'well done!': 'praise-well-done',
+    'yay!': 'praise-yay',
+    'super!': 'praise-super',
+    'try again!': 'cheer-try-again',
+    'you can do it!': 'cheer-you-can-do-it',
+    'almost!': 'cheer-almost',
+    'what is this?': 'what-is-this',
+    'yes, it is.': 'yes-it-is',
+    "no, it isn't.": 'no-it-isnt',
+  };
+  const voiceFileFor = (text) => {
+    const t = String(text).trim().replace(/’/g, "'").toLowerCase();
+    if (PHRASE_FILES[t]) return `sounds/voice/phrases/${PHRASE_FILES[t]}.mp3`;
+    if (wordIdBySay.has(t)) return `sounds/voice/words/${wordIdBySay.get(t)}.mp3`;
+    const patterns = [
+      [/^this is an? (.+)\.$/, 'this-is'],
+      [/^where is the (.+)\?$/, 'where-is'],
+      [/^is it an? (.+)\?$/, 'is-it'],
+      [/^it's an? (.+)\.$/, 'its'],
+      [/^great job! you got an? (.+) sticker!$/, 'sticker'],
+    ];
+    for (const [re, folder] of patterns) {
+      const m = t.match(re);
+      if (m && wordIdBySay.has(m[1])) return `sounds/voice/${folder}/${wordIdBySay.get(m[1])}.mp3`;
+    }
+    return null;
+  };
+
   let lit = null;               // 지금 효과를 받는 { node, id }
   let utterId = 0;
-  let speakGen = 0;             // '끊고 새로 말하기'를 할 때마다 올라간다 (이미 지나간 말을 다시 읽지 않게 하는 번호)
-  let followers = [];           // 마지막 '끊고 새로 말하기' 뒤에 이어 붙인 말들 (다시 읽을 때 함께 읽는다)
-  let startAt = 0;              // cancel 뒤 쉬었다가 말을 시작하는 시각 (이어 붙이는 말은 이보다 뒤에 넣는다)
   const light = (node, id) => {
     lit?.node.classList.remove('reading');
     lit = node ? { node, id } : null;
@@ -82,72 +111,120 @@
     held = null;
     list.forEach(([input, queue]) => A.speak(input, queue));
   };
-  const sayNow = (input, queue = false) => {
-    if (!('speechSynthesis' in window) || !input) return;
-    const parts =(Array.isArray(input) ? input : [input]).map(p => (typeof p === 'string' ? { text: p } : p)).filter(p => p.text);
-    if (!parts.length) return;
+
+  // 말 재생은 한 줄로 세운다: queue=false 면 하던 말을 끊고 새로, queue=true 면 끝나고 이어서
+  let speechGen = 0;            // 끊을 때마다 올라간다 (지나간 말을 다시 읽지 않게 하는 번호)
+  let speechQueue = [];         // 기다리는 말 목록 (각각 parts 배열)
+  let speechBusy = false;
+  let currentAudio = null;
+  let finishCurrent = null;     // 지금 재생을 끝내는 함수 (끊을 때 기다림을 풀어 준다)
+  A.speechBusy = () => speechBusy || speechQueue.length > 0
+    || ('speechSynthesis' in window && (speechSynthesis.speaking || speechSynthesis.pending));
+
+  const speakWithDevice = (part, id, gen) => new Promise((resolve) => {
+    if (!('speechSynthesis' in window)) { resolve(); return; }
+    const isKo = part.lang === 'ko-KR';
+    const u = new SpeechSynthesisUtterance(part.text);
+    u.lang = isKo ? 'ko-KR' : 'en-US';
+    u.rate = isKo ? RATE_KO : rateOf(part.text);
+    u.pitch = 1.1;
+    const pick = isKo ? koVoice : enVoice;
+    if (pick) u.voice = pick;
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      if (finishCurrent === finish) finishCurrent = null;
+      unlight(id);
+      resolve();
+    };
+    // 기기가 끝 신호를 안 줄 때를 대비한 최대 기다림 (글자 수로 어림)
+    const timer = setTimeout(finish, Math.max(2500, part.text.length * 350));
+    finishCurrent = finish;
+    u.onstart = () => { if (gen === speechGen && part.node) light(part.node, id); };
+    u.onend = finish;
+    u.onerror = finish;
+    try { speechSynthesis.speak(u); } catch (e) { finish(); }
+  });
+
+  const playVoiceFile = (part, id, gen, src) => new Promise((resolve) => {
+    let audio;
+    try { audio = new Audio(src); } catch (e) { resolve(false); return; }
+    currentAudio = audio;
+    audio.preload = 'auto';
+    let done = false;
+    const finish = (ok) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      if (currentAudio === audio) currentAudio = null;
+      if (finishCurrent === cancelFinish) finishCurrent = null;
+      unlight(id);
+      resolve(ok);
+    };
+    const cancelFinish = () => finish(true);   // 끊긴 재생은 기기 음성으로 다시 읽지 않는다
+    const timer = setTimeout(() => finish(false), 20000);
+    finishCurrent = cancelFinish;
+    audio.onplay = () => { if (gen === speechGen && part.node) light(part.node, id); };
+    audio.onended = () => finish(true);
+    audio.onerror = () => finish(false);
     try {
-      let started = false;
-      const ids = parts.map(() => ++utterId);
-      const sayAll = (useVoice) => {
-        parts.forEach((part, k) => {
-          const u = new SpeechSynthesisUtterance(part.text);
-          const isKo = part.lang === 'ko-KR';   // {text, lang:'ko-KR'} 이면 한국어로 읽는다
-          u.lang = isKo ? 'ko-KR' : 'en-US';
-          u.rate = isKo ? RATE_KO : rateOf(part.text);
-          u.pitch = 1.1;
-          const pick = isKo ? koVoice : voice;
-          if (useVoice && pick) u.voice = pick;
-          u.onstart = () => { started = true; if (part.node) light(part.node, ids[k]); };
-          if (part.node) u.onend = u.onerror = () => unlight(ids[k]);
-          speechSynthesis.speak(u);
-        });
-      };
-      const gen = queue ? speakGen : ++speakGen;
-      const current = () => gen === speakGen;   // 그 사이 다른 말로 넘어가지 않았는가
-      if (queue) {
-        followers.push(sayAll);
-        // 앞의 말이 아직 시작 전(cancel 뒤 쉬는 중)이면 그 뒤에 붙인다 (순서가 뒤바뀌지 않게)
-        const wait = startAt - Date.now();
-        if (wait > 0) setTimeout(() => { if (current()) sayAll(true); }, wait + 1); else sayAll(true);
-      } else {
-        followers = [];
-        const busy = speechSynthesis.speaking || speechSynthesis.pending;
-        speechSynthesis.cancel(); light(null);
-        // 일부 안드로이드 기기는 cancel 바로 뒤의 speak를 무시한다
-        if (busy) {
-          startAt = Date.now() + CANCEL_GAP_MS;
-          setTimeout(() => { if (current()) sayAll(true); }, CANCEL_GAP_MS);
-        } else { startAt = 0; sayAll(true); }
+      const p = audio.play();
+      if (p && p.catch) p.catch(() => finish(false));
+    } catch (e) { finish(false); }
+  });
+
+  const playParts = async (parts, gen) => {
+    for (const part of parts) {
+      if (gen !== speechGen) return;
+      const id = ++utterId;
+      const src = part.lang === 'ko-KR' ? null : voiceFileFor(part.text);
+      if (src) {
+        const ok = await playVoiceFile(part, id, gen, src);
+        if (gen !== speechGen) return;
+        if (ok) continue;
+        // 파일이 없거나 못 읽으면 기기 음성으로 대신 읽는다
       }
-      // 지정한 음성이 소리를 못 내는 기기: 음성을 지정하지 않고 폰 기본 음성으로 한 번 더
-      if (voice && !queue) {
-        setTimeout(() => {
-          if (started || !current()) return;   // 이미 다음 말로 넘어갔으면 옛 말을 다시 읽지 않는다
-          speechSynthesis.cancel();
-          sayAll(false);
-          followers.forEach(again => again(false));   // 뒤에 이어 붙였던 말(문제 소리 등)도 함께 다시
-        }, RETRY_MS);
-      }
-      // 기기에 따라 시작 신호가 안 올 때: 글자 수로 어림해서 차례로 효과를 준다
-      if (parts.some(p => p.node)) {
-        setTimeout(() => {
-          if (started || !current()) return;
-          let at = 0;
-          parts.forEach((part, k) => {
-            const ms = part.text.length * MS_PER_CHAR / rateOf(part.text) * 0.8;
-            if (part.node) {
-              setTimeout(() => light(part.node, ids[k]), at);
-              setTimeout(() => unlight(ids[k]), at + ms);
-            }
-            at += ms;
-          });
-        }, NO_START_MS);
-      }
-    } catch (e) { /* 소리 실패해도 놀이는 계속 */ }
+      await speakWithDevice(part, id, gen);
+    }
+  };
+
+  const pumpSpeech = () => {
+    if (speechBusy || !speechQueue.length) return;
+    speechBusy = true;
+    const { parts, gen } = speechQueue.shift();
+    playParts(parts, gen).then(() => {
+      speechBusy = false;
+      pumpSpeech();
+    });
+  };
+
+  const stopCurrentSpeech = () => {
+    speechGen++;
+    speechQueue = [];
+    if (currentAudio) {
+      try { currentAudio.pause(); currentAudio.removeAttribute('src'); currentAudio.load(); } catch (e) { /* 무시 */ }
+      currentAudio = null;
+    }
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    light(null);
+    const finish = finishCurrent;
+    finishCurrent = null;
+    if (finish) finish();
+  };
+
+  const sayNow = (input, queue = false) => {
+    if (!input) return;
+    const parts = (Array.isArray(input) ? input : [input])
+      .map(p => (typeof p === 'string' ? { text: p } : p)).filter(p => p.text);
+    if (!parts.length) return;
+    if (!queue) stopCurrentSpeech();
+    speechQueue.push({ parts, gen: speechGen });
+    pumpSpeech();
   };
   A.speak = (input, queue = false) => {
-    if (!('speechSynthesis' in window) || !input) return;
+    if (!input) return;
     if (held || sfxEnd > Date.now()) {
       const wasIdle = !held;
       held = held || [];
@@ -173,10 +250,8 @@
   A.whatLine = (w) => (w.plural ? 'What are these?' : 'What is this?');
   // 화면을 떠날 때: 지금 말과 기다리는 말을 모두 멈춘다 (다시 읽기도 취소)
   A.stopSpeech = () => {
-    speakGen++; followers = []; startAt = 0;
     if (held) held.length = 0;
-    light(null);
-    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    stopCurrentSpeech();
   };
 
   /* ---------- 효과음: sounds/ 의 mp3를 미리 불러 두고, 못 쓰면 WebAudio 음(tone)으로 대신한다 ---------- */
@@ -392,11 +467,10 @@
   // 소리가 완전히 멈출 때까지 기다렸다가 fn 실행 (소리가 멈춘 채로 두 번 연속 확인되면 통과, 너무 오래 걸리면 포기)
   const SPEECH_POLL_MS = 200, SPEECH_IDLE_POLLS = 2, SPEECH_WAIT_MAX_MS = 9000;
   const whenSpeechDone = (fn) => {
-    if (!('speechSynthesis' in window)) { fn(); return; }
     const t0 = Date.now();
     let idle = 0;
     const tick = () => {
-      idle = (speechSynthesis.speaking || speechSynthesis.pending) ? 0 : idle + 1;
+      idle = A.speechBusy() ? 0 : idle + 1;
       if (idle >= SPEECH_IDLE_POLLS || Date.now() - t0 > SPEECH_WAIT_MAX_MS) { fn(); return; }
       setTimeout(tick, SPEECH_POLL_MS);
     };
