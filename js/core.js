@@ -35,9 +35,8 @@
   };
   A.sumStars = (prefix) => Object.keys(saved).filter(k => k.startsWith(prefix)).reduce((s, k) => s + saved[k], 0);
 
-  /* ---------- 소리: 영어 mp3 파일(sounds/voice) + 한글은 기기 내장 음성 ---------- */
-  // 영어는 미리 만든 mp3를 재생한다. 파일이 없는 새 단어·문장은 기기 내장 음성으로 대신 읽는다.
-  // 한글 단어와 '토토가 졸려요'는 지금처럼 기기 내장 음성으로 읽는다.
+  /* ---------- 소리: 영어·한글 mp3 파일(sounds/voice) ---------- */
+  // 영어와 한글 모두 미리 만든 mp3를 재생한다. 파일이 없는 새 단어·문장은 기기 내장 음성으로 대신 읽는다.
   let koVoice = null;   // 한국어 음성 (한글 단어 읽기용)
   let enVoice = null;   // 파일이 없을 때만 쓰는 영어 기본 음성
   const pickVoice = () => {
@@ -91,6 +90,15 @@
       const m = t.match(re);
       if (m && wordIdBySay.has(m[1])) return `sounds/voice/${folder}/${wordIdBySay.get(m[1])}.mp3`;
     }
+    return null;
+  };
+  // 한글 동물 이름 → 동물 id. '토토가 졸려요'는 따로 만든 파일이 있다.
+  const wordIdByKo = new Map();
+  (A.THEMES || []).forEach(t => t.words.forEach(w => wordIdByKo.set(w.ko, w.id)));
+  const koVoiceFileFor = (text) => {
+    const t = String(text).trim();
+    if (t === '토토가 졸려요') return 'sounds/voice/ko/toto-sleepy.mp3';
+    if (wordIdByKo.has(t)) return `sounds/voice/ko/${wordIdByKo.get(t)}.mp3`;
     return null;
   };
 
@@ -179,7 +187,7 @@
     for (const part of parts) {
       if (gen !== speechGen) return;
       const id = ++utterId;
-      const src = part.lang === 'ko-KR' ? null : voiceFileFor(part.text);
+      const src = part.lang === 'ko-KR' ? koVoiceFileFor(part.text) : voiceFileFor(part.text);
       if (src) {
         const ok = await playVoiceFile(part, id, gen, src);
         if (gen !== speechGen) return;
