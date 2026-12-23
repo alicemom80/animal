@@ -1,5 +1,5 @@
 // 한 번 열면 인터넷 없이도 열리도록 파일을 저장해 두는 서비스 워커
-const CACHE = 'animal-english-v36';
+const CACHE = 'animal-english-v37';
 const CACHE_PREFIX = 'animal-english-';   // 이 앱의 캐시만 정리한다 (같은 주소의 다른 앱 캐시는 건드리지 않는다)
 const FILES = [
   './', 'index.html', 'manifest.json', 'css/style.css', 'fonts/Jua.woff2', 'libs/confetti.js',
@@ -187,6 +187,33 @@ const FILES = [
   'sounds/voice/phrases/welcome-back.mp3', 'sounds/voice/phrases/praise-great-job.mp3', 'sounds/voice/phrases/praise-awesome.mp3', 'sounds/voice/phrases/praise-well-done.mp3',
   'sounds/voice/phrases/praise-yay.mp3', 'sounds/voice/phrases/praise-super.mp3', 'sounds/voice/phrases/cheer-try-again.mp3', 'sounds/voice/phrases/cheer-you-can-do-it.mp3',
   'sounds/voice/phrases/cheer-almost.mp3', 'sounds/voice/phrases/what-is-this.mp3', 'sounds/voice/phrases/yes-it-is.mp3', 'sounds/voice/phrases/no-it-isnt.mp3',
+  'sounds/voice/ko/dog.mp3', 'sounds/voice/ko/cat.mp3', 'sounds/voice/ko/pig.mp3', 'sounds/voice/ko/cow.mp3',
+  'sounds/voice/ko/chick.mp3', 'sounds/voice/ko/horse.mp3', 'sounds/voice/ko/sheep.mp3', 'sounds/voice/ko/duck.mp3',
+  'sounds/voice/ko/goat.mp3', 'sounds/voice/ko/rooster.mp3', 'sounds/voice/ko/donkey.mp3', 'sounds/voice/ko/turkey.mp3',
+  'sounds/voice/ko/hen.mp3', 'sounds/voice/ko/goose.mp3', 'sounds/voice/ko/llama.mp3', 'sounds/voice/ko/rabbit.mp3',
+  'sounds/voice/ko/deer.mp3', 'sounds/voice/ko/fox.mp3', 'sounds/voice/ko/squirrel.mp3', 'sounds/voice/ko/hedgehog.mp3',
+  'sounds/voice/ko/lion.mp3', 'sounds/voice/ko/tiger.mp3', 'sounds/voice/ko/elephant.mp3', 'sounds/voice/ko/giraffe.mp3',
+  'sounds/voice/ko/zebra.mp3', 'sounds/voice/ko/hippo.mp3', 'sounds/voice/ko/rhino.mp3', 'sounds/voice/ko/panda.mp3',
+  'sounds/voice/ko/koala.mp3', 'sounds/voice/ko/sloth.mp3', 'sounds/voice/ko/capybara.mp3', 'sounds/voice/ko/lemur.mp3',
+  'sounds/voice/ko/bear.mp3', 'sounds/voice/ko/wolf.mp3', 'sounds/voice/ko/kangaroo.mp3', 'sounds/voice/ko/gorilla.mp3',
+  'sounds/voice/ko/camel.mp3', 'sounds/voice/ko/cheetah.mp3', 'sounds/voice/ko/leopard.mp3', 'sounds/voice/ko/crocodile.mp3',
+  'sounds/voice/ko/whale.mp3', 'sounds/voice/ko/dolphin.mp3', 'sounds/voice/ko/octopus.mp3', 'sounds/voice/ko/crab.mp3',
+  'sounds/voice/ko/starfish.mp3', 'sounds/voice/ko/seaotter.mp3', 'sounds/voice/ko/turtle.mp3', 'sounds/voice/ko/penguin.mp3',
+  'sounds/voice/ko/polarbear.mp3', 'sounds/voice/ko/walrus.mp3', 'sounds/voice/ko/shark.mp3', 'sounds/voice/ko/fish.mp3',
+  'sounds/voice/ko/jellyfish.mp3', 'sounds/voice/ko/lobster.mp3', 'sounds/voice/ko/shrimp.mp3', 'sounds/voice/ko/orca.mp3',
+  'sounds/voice/ko/pufferfish.mp3', 'sounds/voice/ko/seahorse.mp3', 'sounds/voice/ko/angelfish.mp3', 'sounds/voice/ko/seal.mp3',
+  'sounds/voice/ko/bee.mp3', 'sounds/voice/ko/butterfly.mp3', 'sounds/voice/ko/ant.mp3', 'sounds/voice/ko/ladybug.mp3',
+  'sounds/voice/ko/dragonfly.mp3', 'sounds/voice/ko/spider.mp3', 'sounds/voice/ko/snail.mp3', 'sounds/voice/ko/caterpillar.mp3',
+  'sounds/voice/ko/grasshopper.mp3', 'sounds/voice/ko/firefly.mp3', 'sounds/voice/ko/moth.mp3', 'sounds/voice/ko/mosquito.mp3',
+  'sounds/voice/ko/scorpion.mp3', 'sounds/voice/ko/beetle.mp3', 'sounds/voice/ko/worm.mp3', 'sounds/voice/ko/parrot.mp3',
+  'sounds/voice/ko/eagle.mp3', 'sounds/voice/ko/swan.mp3', 'sounds/voice/ko/flamingo.mp3', 'sounds/voice/ko/peacock.mp3',
+  'sounds/voice/ko/pigeon.mp3', 'sounds/voice/ko/woodpecker.mp3', 'sounds/voice/ko/seagull.mp3', 'sounds/voice/ko/hummingbird.mp3',
+  'sounds/voice/ko/bird.mp3', 'sounds/voice/ko/owl.mp3', 'sounds/voice/ko/toucan.mp3', 'sounds/voice/ko/pelican.mp3',
+  'sounds/voice/ko/ostrich.mp3', 'sounds/voice/ko/stork.mp3', 'sounds/voice/ko/trex.mp3', 'sounds/voice/ko/stego.mp3',
+  'sounds/voice/ko/brachio.mp3', 'sounds/voice/ko/ptera.mp3', 'sounds/voice/ko/unicorn.mp3', 'sounds/voice/ko/dragon.mp3',
+  'sounds/voice/ko/triceratops.mp3', 'sounds/voice/ko/velociraptor.mp3', 'sounds/voice/ko/ankylosaurus.mp3', 'sounds/voice/ko/mammoth.mp3',
+  'sounds/voice/ko/spinosaurus.mp3', 'sounds/voice/ko/parasaurolophus.mp3', 'sounds/voice/ko/pegasus.mp3', 'sounds/voice/ko/phoenix.mp3',
+  'sounds/voice/ko/sabertooth.mp3', 'sounds/voice/ko/toto-sleepy.mp3',
 ];
 
 self.addEventListener('install', (e) => {
